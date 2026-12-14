@@ -2,9 +2,11 @@ using Library.Infrastructure;
 using Library.Infrastructure.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Library.MVC.Controllers;
 
+[Authorize(Roles = "Librarian,Admin")]
 public class MembersController(LibraryContext context) : Controller
 {
     public async Task<IActionResult> Index() => View(await context.Members.ToListAsync());
