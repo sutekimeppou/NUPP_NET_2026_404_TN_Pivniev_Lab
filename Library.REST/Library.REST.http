@@ -1,16 +1,66 @@
-@host = http://localhost:5084
+@host = http://localhost:5085
 
-GET {{host}}/api/books?page=1&amount=10
-
-###
-GET {{host}}/api/members?page=1&amount=10
+GET {{host}}/api/books
 
 ###
-POST {{host}}/api/books
+# @name readerLogin
+POST {{host}}/auth/login
 Content-Type: application/json
 
 {
-  "title": "Тестова книга",
+  "email": "reader@example.com",
+  "password": "DemoPass123!"
+}
+
+###
+# @name librarianLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "librarian@example.com",
+  "password": "DemoPass123!"
+}
+
+###
+# @name adminLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "DemoPass123!"
+}
+
+###
+GET {{host}}/api/users
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+###
+GET {{host}}/api/members
+Authorization: Bearer {{librarianLogin.response.body.$.accessToken}}
+
+###
+POST {{host}}/api/books
+Authorization: Bearer {{readerLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Перевірка доступу читача",
+  "author": "Автор",
+  "kind": "printed",
+  "pageCount": 200,
+  "publisher": "Дніпро",
+  "shelfNumber": "T-01"
+}
+
+###
+POST {{host}}/api/books
+Authorization: Bearer {{librarianLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Перевірка доступу бібліотекаря",
   "author": "Автор",
   "kind": "printed",
   "pageCount": 200,

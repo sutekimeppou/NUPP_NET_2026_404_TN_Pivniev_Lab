@@ -2,6 +2,7 @@ using Library.Common.Interfaces;
 using Library.Common.Models;
 using Library.REST.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Library.REST.Controllers;
 
@@ -10,8 +11,6 @@ namespace Library.REST.Controllers;
 public class BooksController(ICrudServiceAsync<Book> books) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll(int page = 1, int amount = 10)
     {
         if (page < 1 || amount < 1 || amount > 100) return BadRequest();
@@ -19,8 +18,6 @@ public class BooksController(ICrudServiceAsync<Book> books) : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BookResponse>> GetById(Guid id)
     {
         try { return Ok(BookResponse.FromDomain(await books.ReadAsync(id))); }
@@ -28,8 +25,7 @@ public class BooksController(ICrudServiceAsync<Book> books) : ControllerBase
     }
 
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<ActionResult<BookResponse>> Create(BookRequest request)
     {
         Book book = request.ToDomain();
@@ -39,9 +35,7 @@ public class BooksController(ICrudServiceAsync<Book> books) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<IActionResult> Update(Guid id, BookRequest request)
     {
         Book book = request.ToDomain();
@@ -56,8 +50,7 @@ public class BooksController(ICrudServiceAsync<Book> books) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!await books.RemoveAsync(new Book { Id = id })) return NotFound();

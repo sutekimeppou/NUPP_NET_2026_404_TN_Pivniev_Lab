@@ -4,7 +4,7 @@
       "commandName": "Project",
       "launchBrowser": false,
       "launchUrl": "Members",
-      "applicationUrl": "http://localhost:5086",
+      "applicationUrl": "http://localhost:5087",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
