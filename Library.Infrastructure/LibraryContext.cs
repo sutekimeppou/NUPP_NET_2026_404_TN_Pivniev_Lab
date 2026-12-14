@@ -1,9 +1,10 @@
 using Library.Infrastructure.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Library.Infrastructure;
 
-public class LibraryContext(DbContextOptions<LibraryContext> options) : DbContext(options)
+public class LibraryContext(DbContextOptions<LibraryContext> options) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<BookModel> Books => Set<BookModel>();
     public DbSet<MemberModel> Members => Set<MemberModel>();
@@ -14,6 +15,8 @@ public class LibraryContext(DbContextOptions<LibraryContext> options) : DbContex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<AppUser>().HasOne(x => x.Member).WithOne()
+            .HasForeignKey<AppUser>(x => x.MemberId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<BookModel>().UseTptMappingStrategy().ToTable("Books");
         modelBuilder.Entity<PrintedBookModel>().ToTable("PrintedBooks");
         modelBuilder.Entity<EBookModel>().ToTable("EBooks");
